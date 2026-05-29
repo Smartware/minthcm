@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+vue/node_modules
+kanban/node_modules
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+.env
+docker/.env
+*.log

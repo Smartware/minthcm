@@ -8,13 +8,6 @@ if [ -f "$FILE" ]; then
   service cron start
   service apache2 start
 else
-  # Download MintHCM if not already present
-  if [ ! -f "/var/www/MintHCM/MintCLI" ]; then
-    minthcm_temp=$(mktemp -d)
-    git clone https://github.com/minthcm/minthcm.git $minthcm_temp
-    cp -R $minthcm_temp/* /var/www/MintHCM/
-    rm -r $minthcm_temp
-  fi
   php /var/www/script/generate_config.php
   chown www-data:www-data /var/www/MintHCM
   chown -R www-data:www-data /var/www/MintHCM/api/configs /var/www/MintHCM/legacy/cache /var/www/MintHCM/legacy/custom /var/www/MintHCM/legacy/data /var/www/MintHCM/legacy/modules /var/www/MintHCM/legacy/themes /var/www/MintHCM/legacy/upload
