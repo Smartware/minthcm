@@ -1,12 +1,17 @@
 #!/bin/bash
+set -e
 
 FILE=/var/www/html/.initialized
 
-if [ -f "$FILE" ]; then
-  # Run services
+start_services() {
   chmod 600 /var/www/MintHCM/api/configs/private.key /var/www/MintHCM/api/configs/public.key 2>/dev/null || true
   service cron start
-  service apache2 start
+  rm -f /var/run/apache2/apache2.pid
+  exec apache2ctl -D FOREGROUND
+}
+
+if [ -f "$FILE" ]; then
+  start_services
 else
   php /var/www/script/generate_config.php
   chown www-data:www-data /var/www/MintHCM
@@ -19,7 +24,6 @@ else
     exit 1
   fi
 
-  touch $FILE
   service apache2 start
 
   # Make the MintHCM installation request
@@ -34,6 +38,7 @@ else
     chmod 600 /var/www/MintHCM/api/configs/private.key /var/www/MintHCM/api/configs/public.key 2>/dev/null || true
     #add cron and start service
     printf "*    *    *    *    *     cd /var/www/MintHCM/legacy; php -f cron.php > /dev/null 2>&1" > /var/spool/cron/crontabs/www-data
-    service cron start
+    touch $FILE
+    start_services
   fi
 fi

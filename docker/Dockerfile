@@ -32,7 +32,7 @@ RUN chown -R www-data:www-data /var/www/MintHCM && chmod -R 755 /var/www/MintHCM
 #RUN SERVICES
 COPY docker/script/start.sh /usr/local/bin/start.sh
 RUN chmod +x /usr/local/bin/start.sh
-CMD ["bash", "-c", "/usr/local/bin/start.sh; exec bash"]
+CMD ["/usr/local/bin/start.sh"]
 
 EXPOSE 80
 
