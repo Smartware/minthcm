@@ -1,4 +1,5 @@
 <?php
+
 /**
  *
  * SugarCRM Community Edition is a customer relationship management program developed by
@@ -6,7 +7,7 @@
  *
  * SuiteCRM is an extension to SugarCRM Community Edition developed by SalesAgility Ltd.
  * Copyright (C) 2011 - 2018 SalesAgility Ltd.
-*
+ *
  * MintHCM is a Human Capital Management software based on SuiteCRM developed by MintHCM, 
  * Copyright (C) 2018-2024 MintHCM
  *
@@ -496,7 +497,7 @@ class Email extends Basic
         if (null !== $this->lastSaveAndStoreInSentError) {
             throw new EmailException(
                 'Last Error for method SaveAndStoreInSentFolder() already set but never checked: ' .
-                $this->lastSaveAndStoreInSentError,
+                    $this->lastSaveAndStoreInSentError,
                 self::UNHANDLED_LAST_ERROR
             );
         }
@@ -825,10 +826,21 @@ class Email extends Basic
         $mail = new SugarPHPMailer(true);
         $mail->Mailer = strtolower($mail_sendtype);
         if ($mail->Mailer == 'smtp') {
+
+
+            // // Log parameters to the standard MintHCM/SuiteCRM log
+            // $GLOBALS['log']->fatal("sendEmailTest: Server={$mailserver_url}, Port={$port}, SSL/TLS={$ssltls}, User={$smtp_username}, Pass={$smtppassword}, From={$fromaddress}, AuthType={$authType}");
+
+            // // Also dump parameters to a clean text file in the workspace root directory for easy reading
+            // file_put_contents('email_test_values.log', "Host: {$mailserver_url}\nPort: {$port}\nSSL/TLS: {$ssltls}\nUser: {$smtp_username}\nPass: {$smtppassword}\nFrom: {$fromaddress}\nAuthType: {$authType}\n\n", FILE_APPEND);
+
             $mail->Host = $mailserver_url;
             $mail->Port = $port;
 
             $mail->setSecureProtocol($ssltls ?? false);
+            if ($smtp_auth_req && ($authType === 'no_auth' || empty($authType))) {
+                $authType = 'basic';
+            }
             $mail->initSMTPAuth(
                 $authType ?? '',
                 $externalOAuthConnectionId ?? '',
@@ -948,9 +960,9 @@ class Email extends Basic
             $this->status = 'send_error';
 
             if ($mail->oe->type == 'system') {
-                echo($app_strings['LBL_EMAIL_ERROR_PREPEND'] . $app_strings['LBL_EMAIL_INVALID_SYSTEM_OUTBOUND']);
+                echo ($app_strings['LBL_EMAIL_ERROR_PREPEND'] . $app_strings['LBL_EMAIL_INVALID_SYSTEM_OUTBOUND']);
             } else {
-                echo($app_strings['LBL_EMAIL_ERROR_PREPEND'] . $app_strings['LBL_EMAIL_INVALID_PERSONAL_OUTBOUND']);
+                echo ($app_strings['LBL_EMAIL_ERROR_PREPEND'] . $app_strings['LBL_EMAIL_INVALID_PERSONAL_OUTBOUND']);
             }
 
             return false;
@@ -990,9 +1002,11 @@ class Email extends Basic
             $sea = new SugarEmailAddress();
             $object_arr = array();
 
-            if (isset($request['parent_type']) && !empty($request['parent_type']) &&
+            if (
+                isset($request['parent_type']) && !empty($request['parent_type']) &&
                 isset($request['parent_id']) && !empty($request['parent_id']) &&
-                in_array($request['parent_type'], ['Cases', 'Contacts', 'Users', 'Prospects'])) {
+                in_array($request['parent_type'], ['Cases', 'Contacts', 'Users', 'Prospects'])
+            ) {
                 if (isset($beanList[$request['parent_type']]) && !empty($beanList[$request['parent_type']])) {
                     $className = $beanList[$request['parent_type']];
                     if (isset($beanFiles[$className]) && !empty($beanFiles[$className])) {
@@ -1017,7 +1031,7 @@ class Email extends Basic
 
             /* template parsing */
             if (empty($object_arr)) {
-                $object_arr= array('Contacts' => '123');
+                $object_arr = array('Contacts' => '123');
             }
             $object_arr['Users'] = $current_user->id;
             $this->description_html = EmailTemplate::parse_template($this->description_html, $object_arr);
@@ -1033,8 +1047,10 @@ class Email extends Basic
             }
         }
 
-        if (isset($request['parent_type']) && empty($request['parent_type']) &&
-            isset($request['parent_id']) && empty($request['parent_id'])) {
+        if (
+            isset($request['parent_type']) && empty($request['parent_type']) &&
+            isset($request['parent_id']) && empty($request['parent_id'])
+        ) {
             $this->parent_id = "";
             $this->parent_type = "";
         } // if
@@ -1056,7 +1072,7 @@ class Email extends Basic
             isValidEmailAddress($mail->From);
             $mail->FromName = $defaults['name'];
             $replyToName = $mail->FromName;
-        //$replyToAddress = $current_user->emailAddress->getReplyToAddress($current_user);
+            //$replyToAddress = $current_user->emailAddress->getReplyToAddress($current_user);
         } else {
             // passed -> user -> system default
             $ie = BeanFactory::newBean('InboundEmail');
@@ -1332,14 +1348,15 @@ class Email extends Basic
             if (!$mail->Send()) {
                 $this->status = 'send_error';
                 ob_clean();
-                echo($app_strings['LBL_EMAIL_ERROR_PREPEND'] . $mail->ErrorInfo);
+                echo ($app_strings['LBL_EMAIL_ERROR_PREPEND'] . $mail->ErrorInfo);
 
                 return false;
             }
         }
 
         if ((!(empty($orignialId) || isset($request['saveDraft']) || ($this->type == 'draft' && $this->status == 'draft'))) &&
-            (($request['composeType'] == 'reply') || ($request['composeType'] == 'replyAll') || ($request['composeType'] == 'replyCase')) && ($orignialId != $this->id)) {
+            (($request['composeType'] == 'reply') || ($request['composeType'] == 'replyAll') || ($request['composeType'] == 'replyCase')) && ($orignialId != $this->id)
+        ) {
             $originalEmail = BeanFactory::newBean('Emails');
             $originalEmail->retrieve($orignialId);
             $originalEmail->reply_to_status = 1;
@@ -1364,7 +1381,8 @@ class Email extends Basic
         }
 
 
-        if ($forceSave ||
+        if (
+            $forceSave ||
             $this->type == 'draft' ||
             (isset($request['saveToSugar']) && $request['saveToSugar'] == 1)
         ) {
@@ -1385,8 +1403,10 @@ class Email extends Basic
             ///////////////////////////////////////////////////////////////////
             ////	LINK EMAIL TO SUGARBEANS BASED ON EMAIL ADDY
 
-            if (isset($request['parent_type']) && !empty($request['parent_type']) &&
-                isset($request['parent_id']) && !empty($request['parent_id'])) {
+            if (
+                isset($request['parent_type']) && !empty($request['parent_type']) &&
+                isset($request['parent_id']) && !empty($request['parent_id'])
+            ) {
                 $this->parent_id = $request['parent_id'];
                 $this->parent_type = $request['parent_type'];
                 $q = "SELECT count(*) c FROM emails_beans WHERE  email_id = '{$this->id}' AND bean_id = '{$request['parent_id']}' AND bean_module = '{$request['parent_type']}'";
@@ -2072,7 +2092,8 @@ class Email extends Basic
             $mail_smtpauth_req = $current_user->getPreference('mail_smtpauth_req');
             $mail_smtpuser = $current_user->getPreference('mail_smtpuser');
             $mail_smtppass = $current_user->getPreference('mail_smtppass');
-            if (empty($mail_smtpserver) ||
+            if (
+                empty($mail_smtpserver) ||
                 empty($mail_smtpport) ||
                 (!empty($mail_smtpauth_req) && (empty($mail_smtpuser) || empty($mail_smtppass)))
             ) {
@@ -2511,7 +2532,8 @@ class Email extends Basic
         ////    ATTACHMENTS FROM DRAFTS
         if (($this->type == 'out' || $this->type == 'draft')
             && $this->status == 'draft'
-            && isset($_REQUEST['record'])) {
+            && isset($_REQUEST['record'])
+        ) {
             $this->getNotes($_REQUEST['record']); // cn: get notes from OLD email for use in new email
         }
         ////    END ATTACHMENTS FROM DRAFTS
@@ -2816,7 +2838,6 @@ class Email extends Basic
             $mail->setMailerForSystem();
         } else {
             $this->setupMailerFromOutbound($outboundEmail, $mail);
-
         }
 
         $mail->oe = $outboundEmail;
@@ -3233,13 +3254,14 @@ class Email extends Basic
         /**
          * if(!ACLController::moduleSupportsACL($this->parent_type) || ACLController::checkAccess($this->parent_type, 'view', $is_owner)){
          */
-        if (!ACLController::moduleSupportsACL($this->parent_type) || ACLController::checkAccess(
-            $this->parent_type,
-            'view',
-            $is_owner,
-            'module',
-            $in_group
-        )
+        if (
+            !ACLController::moduleSupportsACL($this->parent_type) || ACLController::checkAccess(
+                $this->parent_type,
+                'view',
+                $is_owner,
+                'module',
+                $in_group
+            )
         ) {
             /* END - SECURITY GROUPS */
             $array_assign['PARENT'] = 'a';
@@ -3526,7 +3548,7 @@ class Email extends Basic
         ); // hard-coding for Home screen ListView
 
         if ($this->status != 'replied') {
-            $email_fields['QUICK_REPLY'] = '<a href="index.php?module=Emails&action=ReplyTo&record='. $this->id .'">'
+            $email_fields['QUICK_REPLY'] = '<a href="index.php?module=Emails&action=ReplyTo&record=' . $this->id . '">'
                 . $mod_strings['LNK_QUICK_REPLY'] . '</a>';
             $email_fields['STATUS'] = ($email_fields['REPLY_TO_STATUS'] == 1 ? $mod_strings['LBL_REPLIED'] : $email_fields['STATUS']);
         } else {
@@ -4154,7 +4176,7 @@ eoq;
             null,
             ".gif",
             $mod_strings['LBL_CHECK_INLINE']
-                ) . '</span>
+        ) . '</span>
 				</a>
 
 
@@ -4163,13 +4185,13 @@ eoq;
 					<tr height="20">
 						<td  colspan="' . $colspan . '" id="hiddenhead" onClick="hideUserSelect();" onMouseOver="this.style.border = \'outset red 1px\';" onMouseOut="this.style.border = \'inset white 0px\';this.style.borderBottom = \'inset red 1px\';">
 							<a href="#" onClick="javascript:hideUserSelect();">' . SugarThemeRegistry::current()->getImage(
-                    'close',
-                    'border="0"',
-                    null,
-                    null,
-                    ".gif",
-                    $mod_strings['LBL_CLOSE']
-                ) . '</a>
+            'close',
+            'border="0"',
+            null,
+            null,
+            ".gif",
+            $mod_strings['LBL_CLOSE']
+        ) . '</a>
 							' . $mod_strings['LBL_USER_SELECT'] . '
 						</td>
 					</tr>
@@ -4723,8 +4745,8 @@ eoq;
         $query = ' SELECT * FROM email_addresses' .
             ' JOIN email_addr_bean_rel ON email_addresses.id = email_addr_bean_rel.email_address_id' .
             ' WHERE email_address_id LIKE \'' . $db->quote($emailAddress->id) . '\'' .
-                ' AND email_addr_bean_rel.primary_address = 1 '
-                . 'AND email_addresses.deleted = 0 AND email_addr_bean_rel.deleted = 0';
+            ' AND email_addr_bean_rel.primary_address = 1 '
+            . 'AND email_addresses.deleted = 0 AND email_addr_bean_rel.deleted = 0';
 
         $dbResult = $db->query($query);
         while ($row = $db->fetchByAssoc($dbResult)) {
@@ -4849,7 +4871,7 @@ eoq;
         Localization $locale,
         ?string $OBCharset
     ): void {
-///////////////////////////////////////////////////////////////////////
+        ///////////////////////////////////////////////////////////////////////
         ////	ATTACHMENTS
         if (isset($this->saved_attachments)) {
             foreach ($this->saved_attachments as $note) {
@@ -4967,5 +4989,4 @@ eoq;
             LoggerManager::getLogger()->error("Invalid email from address or name detected before sending. $details");
         }
     }
-
 } // end class def
