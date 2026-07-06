@@ -154,8 +154,14 @@ class SugarPHPMailer extends PHPMailer
             $this->Host = $oe->mail_smtpserver;
             $this->Port = $oe->mail_smtpport;
             $this->setSecureProtocol($oe->mail_smtpssl);
+
+            $authType = $oe->mail_authtype ?? $oe->auth_type ?? '';
+            if (!empty($oe->mail_smtpauth_req) && ($authType === 'no_auth' || empty($authType))) {
+                $authType = 'basic';
+            }
+
             $this->initSMTPAuth(
-                $oe->mail_authtype ?? $oe->auth_type ?? '',
+                $authType,
                 $oe->eapm_id ?? $oe->external_oauth_connection_id ?? '',
                 $oe->mail_smtpuser ?? '',
                 $oe->mail_smtppass ?? '',
@@ -193,8 +199,14 @@ class SugarPHPMailer extends PHPMailer
             $this->Host = $oe->mail_smtpserver;
             $this->Port = $oe->mail_smtpport;
             $this->setSecureProtocol($oe->mail_smtpssl);
+
+            $authType = $oe->mail_authtype ?? $oe->auth_type ?? '';
+            if (!empty($oe->mail_smtpauth_req) && ($authType === 'no_auth' || empty($authType))) {
+                $authType = 'basic';
+            }
+
             $this->initSMTPAuth(
-                $oe->mail_authtype ?? $oe->auth_type ?? '',
+                $authType,
                 $oe->eapm_id ?? $oe->external_oauth_connection_id ?? '',
                 $oe->mail_smtpuser ?? '',
                 $oe->mail_smtppass ?? '',

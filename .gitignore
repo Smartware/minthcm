@@ -85,3 +85,5 @@ architecture.docx
 architecture.md
 docker-compose.yml
 .env
+# Added by ggshield
+.cache_ggshield

@@ -827,13 +827,6 @@ class Email extends Basic
         $mail->Mailer = strtolower($mail_sendtype);
         if ($mail->Mailer == 'smtp') {
 
-
-            // // Log parameters to the standard MintHCM/SuiteCRM log
-            // $GLOBALS['log']->fatal("sendEmailTest: Server={$mailserver_url}, Port={$port}, SSL/TLS={$ssltls}, User={$smtp_username}, Pass={$smtppassword}, From={$fromaddress}, AuthType={$authType}");
-
-            // // Also dump parameters to a clean text file in the workspace root directory for easy reading
-            // file_put_contents('email_test_values.log', "Host: {$mailserver_url}\nPort: {$port}\nSSL/TLS: {$ssltls}\nUser: {$smtp_username}\nPass: {$smtppassword}\nFrom: {$fromaddress}\nAuthType: {$authType}\n\n", FILE_APPEND);
-
             $mail->Host = $mailserver_url;
             $mail->Port = $port;
 

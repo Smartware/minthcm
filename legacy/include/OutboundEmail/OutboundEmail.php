@@ -1,4 +1,5 @@
 <?php
+
 /**
  *
  * SugarCRM Community Edition is a customer relationship management program developed by
@@ -395,7 +396,8 @@ class OutboundEmail
             // next see if the admin preference for using the system outbound is set
             $admin = BeanFactory::newBean('Administration');
             $admin->retrieveSettings('', true);
-            if (isset($admin->settings['notify_allow_default_outbound'])
+            if (
+                isset($admin->settings['notify_allow_default_outbound'])
                 && $admin->settings['notify_allow_default_outbound'] == 2
             ) {
                 $allowAccess = true;
