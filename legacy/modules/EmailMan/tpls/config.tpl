@@ -851,6 +851,17 @@ function save_data(form) {
 }
 // MintHCM #110041 END
 
+// Cache of original saved database settings
+var savedSmtpSettings = {
+    mail_smtpserver: "{/literal}{$mail_smtpserver}{literal}",
+    mail_smtpport: "{/literal}{$mail_smtpport}{literal}",
+    mail_smtpuser: "{/literal}{$mail_smtpuser}{literal}",
+    mail_smtpssl: "{/literal}{$mail_smtpssl}{literal}",
+    mail_smtpauth_req: "{/literal}{$mail_smtpauth_req}{literal}" !== "",
+    mail_authtype: "{/literal}{$mail_authtype}{literal}",
+    mail_smtptype: "{/literal}{$mail_smtptype}{literal}"
+};
+
 function changeEmailScreenDisplay(smtptype, clear)
 {
     // MintHCM #110041 START
@@ -949,6 +960,23 @@ function changeEmailScreenDisplay(smtptype, clear)
         document.getElementById("mail_smtpport_label").innerHTML = '{/literal}{$MOD.LBL_EXCHANGE_SMTPPORT}{literal}';
         document.getElementById("mail_smtpserver_label").innerHTML = '{/literal}{$MOD.LBL_EXCHANGE_SMTPSERVER}{literal}';
         document.getElementById("mail_smtpuser_label").innerHTML = '{/literal}{$MOD.LBL_EXCHANGE_SMTPUSER}{literal}';
+        break;
+    case "other":
+        if (savedSmtpSettings.mail_smtptype === 'other' || savedSmtpSettings.mail_smtptype === '') {
+            document.getElementById("mail_smtpserver").value = savedSmtpSettings.mail_smtpserver;
+            document.getElementById("mail_smtpport").value = savedSmtpSettings.mail_smtpport;
+            document.getElementById("mail_smtpuser").value = savedSmtpSettings.mail_smtpuser;
+            document.getElementById("mail_smtpauth_req").checked = savedSmtpSettings.mail_smtpauth_req;
+            document.getElementById("mail_smtpssl").value = savedSmtpSettings.mail_smtpssl;
+            document.getElementById("mail_authtype").value = savedSmtpSettings.mail_authtype || 'basic';
+        } else {
+            document.getElementById("mail_smtpserver").value = '';
+            document.getElementById("mail_smtpport").value = '25';
+            document.getElementById("mail_smtpauth_req").checked = true;
+            document.getElementById("mail_smtpuser").value = '';
+            document.getElementById("mail_smtpssl").value = '0';
+            document.getElementById("mail_authtype").value = 'basic';
+        }
         break;
     }
     setDefaultSMTPPort();
