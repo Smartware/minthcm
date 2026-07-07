@@ -5,26 +5,42 @@ SENTINEL=/var/www/html/.initialized
 BACKUP_DIR=/var/www/html/runtime-backup
 
 is_initialized() {
-  [[ -f /var/www/MintHCM/legacy/config.php ]] \
+  [[ -f /var/www/MintHCM/.htaccess ]] \
+    && [[ -f /var/www/MintHCM/legacy/config.php ]] \
     && [[ -f /var/www/MintHCM/api/configs/private.key ]] \
     && [[ -f /var/www/MintHCM/api/configs/public.key ]] \
     && [[ -f /var/www/MintHCM/api/configs/mint/config_override.php ]]
 }
 
+write_runtime_htaccess() {
+  cp /var/www/MintHCM/legacy/MintCLI/src/Assets/.htaccess /var/www/MintHCM/.htaccess
+  sed -i "s#__BASE_PATH__#/#g" /var/www/MintHCM/.htaccess
+  sed -i '/RewriteBase \//a\\n    RewriteCond %{REQUEST_FILENAME} -f\n    RewriteRule ^ - [L]\n    RewriteCond %{REQUEST_FILENAME} -d\n    RewriteRule ^ - [L]' /var/www/MintHCM/.htaccess
+  sed -i '/RewriteRule \^legacy\/(.*?)\$ legacy\/index.php\/\$1 \[L\]/i\    RewriteRule ^legacy/index.php$ - [L]' /var/www/MintHCM/.htaccess
+  sed -i '/RewriteRule \.\* index.html \[L\]/i\    RewriteRule ^index\\.html$ - [L]' /var/www/MintHCM/.htaccess
+  chown www-data:www-data /var/www/MintHCM/.htaccess
+  chmod 664 /var/www/MintHCM/.htaccess
+}
+
 restore_runtime_config() {
   if [[ -d "$BACKUP_DIR" ]]; then
     mkdir -p /var/www/MintHCM/legacy /var/www/MintHCM/api/configs/mint
+    [[ -f "$BACKUP_DIR/.htaccess" ]] && cp "$BACKUP_DIR/.htaccess" /var/www/MintHCM/.htaccess
     [[ -f "$BACKUP_DIR/legacy/config.php" ]] && cp "$BACKUP_DIR/legacy/config.php" /var/www/MintHCM/legacy/config.php
     [[ -f "$BACKUP_DIR/api/configs/private.key" ]] && cp "$BACKUP_DIR/api/configs/private.key" /var/www/MintHCM/api/configs/private.key
     [[ -f "$BACKUP_DIR/api/configs/public.key" ]] && cp "$BACKUP_DIR/api/configs/public.key" /var/www/MintHCM/api/configs/public.key
     [[ -f "$BACKUP_DIR/api/configs/mint/config_override.php" ]] && cp "$BACKUP_DIR/api/configs/mint/config_override.php" /var/www/MintHCM/api/configs/mint/config_override.php
-    chown www-data:www-data /var/www/MintHCM/legacy/config.php /var/www/MintHCM/api/configs/private.key /var/www/MintHCM/api/configs/public.key /var/www/MintHCM/api/configs/mint/config_override.php 2>/dev/null || true
+    chown www-data:www-data /var/www/MintHCM/.htaccess /var/www/MintHCM/legacy/config.php /var/www/MintHCM/api/configs/private.key /var/www/MintHCM/api/configs/public.key /var/www/MintHCM/api/configs/mint/config_override.php 2>/dev/null || true
     chmod 600 /var/www/MintHCM/api/configs/private.key /var/www/MintHCM/api/configs/public.key 2>/dev/null || true
+  fi
+  if [[ -f /var/www/MintHCM/.htaccess ]] && grep -q 'install/index.php' /var/www/MintHCM/.htaccess; then
+    write_runtime_htaccess
   fi
 }
 
 persist_runtime_config() {
   mkdir -p "$BACKUP_DIR/legacy" "$BACKUP_DIR/api/configs/mint"
+  cp /var/www/MintHCM/.htaccess "$BACKUP_DIR/.htaccess"
   cp /var/www/MintHCM/legacy/config.php "$BACKUP_DIR/legacy/config.php"
   cp /var/www/MintHCM/api/configs/private.key "$BACKUP_DIR/api/configs/private.key"
   cp /var/www/MintHCM/api/configs/public.key "$BACKUP_DIR/api/configs/public.key"

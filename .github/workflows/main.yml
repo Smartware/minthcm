@@ -36,6 +36,7 @@ jobs:
               set -e
               BACKUP_DIR=/var/www/html/runtime-backup
               mkdir -p "$BACKUP_DIR/legacy" "$BACKUP_DIR/api/configs/mint"
+              cp /var/www/MintHCM/.htaccess "$BACKUP_DIR/.htaccess"
               cp /var/www/MintHCM/legacy/config.php "$BACKUP_DIR/legacy/config.php"
               cp /var/www/MintHCM/api/configs/private.key "$BACKUP_DIR/api/configs/private.key"
               cp /var/www/MintHCM/api/configs/public.key "$BACKUP_DIR/api/configs/public.key"
@@ -55,6 +56,7 @@ jobs:
       - name: Verify MintHCM runtime config
         run: |
           docker exec minthcm-web bash -lc '
+            test -f /var/www/MintHCM/.htaccess
             test -f /var/www/MintHCM/legacy/config.php
             test -f /var/www/MintHCM/api/configs/private.key
             test -f /var/www/MintHCM/api/configs/public.key
