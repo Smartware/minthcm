@@ -1,7 +1,36 @@
 #!/bin/bash
 set -e
 
-FILE=/var/www/html/.initialized
+SENTINEL=/var/www/html/.initialized
+BACKUP_DIR=/var/www/html/runtime-backup
+
+is_initialized() {
+  [[ -f /var/www/MintHCM/legacy/config.php ]] \
+    && [[ -f /var/www/MintHCM/api/configs/private.key ]] \
+    && [[ -f /var/www/MintHCM/api/configs/public.key ]] \
+    && [[ -f /var/www/MintHCM/api/configs/mint/config_override.php ]]
+}
+
+restore_runtime_config() {
+  if [[ -d "$BACKUP_DIR" ]]; then
+    mkdir -p /var/www/MintHCM/legacy /var/www/MintHCM/api/configs/mint
+    [[ -f "$BACKUP_DIR/legacy/config.php" ]] && cp "$BACKUP_DIR/legacy/config.php" /var/www/MintHCM/legacy/config.php
+    [[ -f "$BACKUP_DIR/api/configs/private.key" ]] && cp "$BACKUP_DIR/api/configs/private.key" /var/www/MintHCM/api/configs/private.key
+    [[ -f "$BACKUP_DIR/api/configs/public.key" ]] && cp "$BACKUP_DIR/api/configs/public.key" /var/www/MintHCM/api/configs/public.key
+    [[ -f "$BACKUP_DIR/api/configs/mint/config_override.php" ]] && cp "$BACKUP_DIR/api/configs/mint/config_override.php" /var/www/MintHCM/api/configs/mint/config_override.php
+    chown www-data:www-data /var/www/MintHCM/legacy/config.php /var/www/MintHCM/api/configs/private.key /var/www/MintHCM/api/configs/public.key /var/www/MintHCM/api/configs/mint/config_override.php 2>/dev/null || true
+    chmod 600 /var/www/MintHCM/api/configs/private.key /var/www/MintHCM/api/configs/public.key 2>/dev/null || true
+  fi
+}
+
+persist_runtime_config() {
+  mkdir -p "$BACKUP_DIR/legacy" "$BACKUP_DIR/api/configs/mint"
+  cp /var/www/MintHCM/legacy/config.php "$BACKUP_DIR/legacy/config.php"
+  cp /var/www/MintHCM/api/configs/private.key "$BACKUP_DIR/api/configs/private.key"
+  cp /var/www/MintHCM/api/configs/public.key "$BACKUP_DIR/api/configs/public.key"
+  cp /var/www/MintHCM/api/configs/mint/config_override.php "$BACKUP_DIR/api/configs/mint/config_override.php"
+  chmod 600 "$BACKUP_DIR/api/configs/private.key" "$BACKUP_DIR/api/configs/public.key" 2>/dev/null || true
+}
 
 start_services() {
   chmod 600 /var/www/MintHCM/api/configs/private.key /var/www/MintHCM/api/configs/public.key 2>/dev/null || true
@@ -10,7 +39,10 @@ start_services() {
   exec apache2ctl -D FOREGROUND
 }
 
-if [ -f "$FILE" ]; then
+restore_runtime_config
+
+if is_initialized; then
+  persist_runtime_config
   start_services
 else
   php /var/www/script/generate_config.php
@@ -36,9 +68,10 @@ else
   else
     printf "MintHCM installation completed!\n"
     chmod 600 /var/www/MintHCM/api/configs/private.key /var/www/MintHCM/api/configs/public.key 2>/dev/null || true
+    persist_runtime_config
     #add cron and start service
     printf "*    *    *    *    *     cd /var/www/MintHCM/legacy; php -f cron.php > /dev/null 2>&1" > /var/spool/cron/crontabs/www-data
-    touch $FILE
+    touch "$SENTINEL"
     start_services
   fi
 fi

@@ -29,6 +29,21 @@ jobs:
           mkdir -p "$DEPLOY_DIR"
           cp docker/docker-compose.yml "$DEPLOY_DIR/docker-compose.yml"
 
+      - name: Preserve MintHCM runtime config
+        run: |
+          if docker ps --format '{{.Names}}' | grep -qx minthcm-web; then
+            docker exec minthcm-web bash -lc '
+              set -e
+              BACKUP_DIR=/var/www/html/runtime-backup
+              mkdir -p "$BACKUP_DIR/legacy" "$BACKUP_DIR/api/configs/mint"
+              cp /var/www/MintHCM/legacy/config.php "$BACKUP_DIR/legacy/config.php"
+              cp /var/www/MintHCM/api/configs/private.key "$BACKUP_DIR/api/configs/private.key"
+              cp /var/www/MintHCM/api/configs/public.key "$BACKUP_DIR/api/configs/public.key"
+              cp /var/www/MintHCM/api/configs/mint/config_override.php "$BACKUP_DIR/api/configs/mint/config_override.php"
+              chmod 600 "$BACKUP_DIR/api/configs/private.key" "$BACKUP_DIR/api/configs/public.key"
+            ' || true
+          fi
+
       - name: Deploy containers
         working-directory: ${{ env.DEPLOY_DIR }}
         run: docker compose up -d
@@ -36,6 +51,15 @@ jobs:
       - name: Show container status
         working-directory: ${{ env.DEPLOY_DIR }}
         run: docker compose ps
+
+      - name: Verify MintHCM runtime config
+        run: |
+          docker exec minthcm-web bash -lc '
+            test -f /var/www/MintHCM/legacy/config.php
+            test -f /var/www/MintHCM/api/configs/private.key
+            test -f /var/www/MintHCM/api/configs/public.key
+            test -f /var/www/MintHCM/api/configs/mint/config_override.php
+          '
 
       - name: Cleanup old Docker layers
         run: docker image prune -f
